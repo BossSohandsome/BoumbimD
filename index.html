@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Merry Christmas Boumbim</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins&display=swap" rel="stylesheet">
+
+<style>
+html,body{
+    margin:0;
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#000;
+    font-family:'Poppins',sans-serif;
+}
+
+#bg{
+    position:absolute;
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+canvas{
+    position:absolute;
+    top:0;left:0;
+}
+
+#ui{
+    position:absolute;
+    bottom:20px;
+    width:100%;
+    text-align:center;
+    z-index:10;
+}
+
+button{
+    margin:6px;
+    padding:12px 22px;
+    border:none;
+    border-radius:30px;
+    background:linear-gradient(135deg,#ff9a4d,#ff5e62);
+    color:#fff;
+    font-size:14px;
+    cursor:pointer;
+    box-shadow:0 0 18px rgba(255,140,80,.6);
+}
+</style>
+</head>
+
+<body>
+
+<img src="bg.jpg" id="bg">
+
+<canvas id="fx"></canvas>
+
+<div id="ui">
+    <button onclick="toggleSnow()">❄️ Snow</button>
+    <button onclick="toggleFireworks()">🎆 Fireworks</button>
+    <button onclick="toggleStars()">⭐ Stars</button>
+    <button onclick="toggleMusic()">🎵 Music</button>
+</div>
+
+<audio id="music" loop>
+    <source src="all_i_want_for_christmas.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+const c=document.getElementById("fx");
+const ctx=c.getContext("2d");
+function resize(){
+    c.width=innerWidth;
+    c.height=innerHeight;
+}
+resize(); onresize=resize;
+
+// Effect states
+let snowOn=false, fireOn=false, starOn=false;
+
+// Snow
+let snow=[];
+for(let i=0;i<200;i++){
+    snow.push({x:Math.random()*c.width,y:Math.random()*c.height,s:Math.random()*1.5+0.5});
+}
+
+// Stars
+let stars=[];
+for(let i=0;i<80;i++){
+    stars.push({x:Math.random()*c.width,y:Math.random()*c.height,a:Math.random()});
+}
+
+// Fireworks
+let fw=[];
+
+function animate(){
+    ctx.clearRect(0,0,c.width,c.height);
+
+    // Snow
+    if(snowOn){
+        ctx.fillStyle="#fff";
+        snow.forEach(s=>{
+            ctx.globalAlpha=0.8;
+            ctx.fillRect(s.x,s.y,2,2);
+            s.y+=s.s;
+            if(s.y>c.height){s.y=0;s.x=Math.random()*c.width;}
+        });
+        ctx.globalAlpha=1;
+    }
+
+    // Stars
+    if(starOn){
+        stars.forEach(st=>{
+            ctx.globalAlpha=st.a;
+            ctx.fillStyle="#fff";
+            ctx.fillRect(st.x,st.y,2,2);
+            st.a+=0.01;
+            if(st.a>1) st.a=0;
+        });
+        ctx.globalAlpha=1;
+    }
+
+    // Fireworks
+    if(fireOn){
+        if(Math.random()<0.05){
+            for(let i=0;i<60;i++){
+                fw.push({
+                    x:Math.random()*c.width,
+                    y:Math.random()*c.height/2,
+                    vx:(Math.random()-0.5)*4,
+                    vy:(Math.random()-0.5)*4,
+                    life:60,
+                    h:Math.random()*360
+                });
+            }
+        }
+    }
+
+    fw.forEach(p=>{
+        ctx.fillStyle=`hsl(${p.h},100%,60%)`;
+        ctx.fillRect(p.x,p.y,3,3);
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.life--;
+    });
+    fw=fw.filter(p=>p.life>0);
+
+    requestAnimationFrame(animate);
+}
+animate();
+
+// Toggles
+function toggleSnow(){snowOn=!snowOn;}
+function toggleStars(){starOn=!starOn;}
+function toggleFireworks(){fireOn=!fireOn;}
+function toggleMusic(){
+    music.paused?music.play():music.pause();
+}
+</script>
+
+</body>
+</html>
